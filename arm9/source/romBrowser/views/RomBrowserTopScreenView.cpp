@@ -1,4 +1,5 @@
 #include "common.h"
+#include <string.h>
 #include <libtwl/mem/memVram.h>
 #include <libtwl/gfx/gfx.h>
 #include <libtwl/gfx/gfxBackground.h>
@@ -59,7 +60,10 @@ void RomBrowserTopScreenView::Update()
             auto info = fileInfoManager.GetInternalFileInfo(selectedItem);
 
             bool fileNameAsTitle = true;
-            const char16_t* gameTitle = info ? info->GetGameTitle() : nullptr;
+            const bool useNdsFileName = _viewModel->GetRomBrowserController()
+                ->GetRomBrowserDisplaySettings().ndsFileNameAsTitle
+                && !strcmp(item.GetFileType()->GetShortName(), "nds");
+            const char16_t* gameTitle = info && !useNdsFileName ? info->GetGameTitle() : nullptr;
             if (gameTitle && gameTitle[0] != 0)
             {
                 _fileInfoView->SetGameTitleAsync(_viewModel->GetBgTaskQueue(), gameTitle);
