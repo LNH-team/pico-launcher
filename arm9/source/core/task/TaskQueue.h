@@ -82,6 +82,9 @@ protected:
     static T TaskResultToResultType(TaskResult<T> arg);
 
 public:
+    /// @brief The maximum size of the function of a task, including everything it captures.
+    static constexpr u32 MaxFunctionSize = 40;
+
     virtual void ReturnOwnership(TaskBase* task) = 0;
 
     template <typename FuncType>
@@ -89,7 +92,7 @@ public:
     auto Enqueue(FuncType&& function) -> QueueTask<decltype(TaskResultToResultType(function(*new vu8())))>
     {
         using TaskType = FuncTask<decltype(TaskResultToResultType(function(*new vu8()))), FuncType>;
-        // static_assert(sizeof(TaskType) <= MaxTaskSize, "Task is too big for this pool");
+        static_assert(sizeof(TaskType) <= sizeof(TaskBase) + MaxFunctionSize, "Task is too big for the task pool");
         void* slot = GetSlot();
         auto task = new (slot) TaskType(std::move(function));
         Enqueue(task);
@@ -116,6 +119,8 @@ protected:
 template <u32 QueueLength, u32 MaxTaskSize>
 class TaskQueue : public TaskQueueBase
 {
+    static_assert(MaxTaskSize >= sizeof(TaskBase) + MaxFunctionSize, "Task pool slots are too small");
+
 public:
     using TaskQueueBase::Enqueue;
 

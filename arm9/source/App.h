@@ -62,9 +62,9 @@ private:
     Rgb6Palette _rgb6Palette;
     Animator<int> _fadeAnimator;
 
-    TaskQueue<32, sizeof(TaskBase) + 32> _ioTaskQueue;
+    TaskQueue<32, sizeof(TaskBase) + TaskQueueBase::MaxFunctionSize> _ioTaskQueue;
     u32 _ioTaskThreadStack[2048 / 4];
-    TaskQueue<32, sizeof(TaskBase) + 32> _bgTaskQueue;
+    TaskQueue<32, sizeof(TaskBase) + TaskQueueBase::MaxFunctionSize> _bgTaskQueue;
     u32 _bgTaskThreadStack[2048 / 4];
 
     std::unique_ptr<ITheme> _theme;
