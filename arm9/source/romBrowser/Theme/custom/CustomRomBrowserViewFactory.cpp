@@ -109,4 +109,6 @@ void CustomRomBrowserViewFactory::LoadResources(const ITheme& theme, const VramC
         mem_setVramEMapping(MEM_VRAM_E_TEX_PLTT_SLOT_0123);
         file->Close();
     }
+
+    _selector->LoadResources(theme, mainVramContext);
 }
