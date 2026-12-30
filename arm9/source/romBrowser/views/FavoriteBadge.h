@@ -59,9 +59,8 @@ inline Rgb<8, 8, 8> FavoriteBadgeColor(bool darkTheme)
         : Rgb<8, 8, 8>(0xB3, 0x26, 0x1E); // MD3 error40
 }
 
-/// @brief Composes the favorite-badge VRAM token and draw color so BannerListItemView and
-/// IconGridItemView (which share no common base today) don't each repeat the same upload/
-/// draw wrapper logic.
+/// @brief Composes the favorite-badge VRAM token and draw color so the list, grid and cover
+/// views (which share no common base) don't each repeat the same upload/draw wrapper logic.
 class FavoriteBadgeRenderer
 {
     FavoriteBadgeVramToken _vramToken;

@@ -80,9 +80,10 @@ private:
     /// @brief Full path of the item to select once the folder finishes loading, or nullptr.
     ///        Only the favorites view sets it - browsed folders select by file name.
     const TCHAR* _navigateFullPath = nullptr;
-    /// @brief Full path handed over by a favorites restore, consumed by the next favorites
-    ///        navigation. Empty when opening the favorites list by hand, so a regular open
-    ///        still lands at the top, exactly like entering a folder does.
+    /// @brief Full path of the favorite to select, consumed by the next favorites navigation.
+    ///        Set when the favorites view is restored at start and when a favorite is removed.
+    ///        Empty when opening the favorites list by hand, so a regular open still lands at
+    ///        the top, exactly like entering a folder does.
     TCHAR _pendingFavoriteSelectionPath[256] = { 0 };
     /// @brief Storage backing _navigateFullPath while a folder load is in flight. The
     ///        pending path is copied here before it is cleared, so the pointer handed to the

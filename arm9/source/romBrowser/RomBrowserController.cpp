@@ -173,9 +173,9 @@ void RomBrowserController::HandleNavigateTrigger()
     if (strcmp(_navigatePath, ":favorites") == 0)
     {
         // This runs on the main thread while ToggleFavoriteAtPath()/RemoveFavoriteAtPath() can
-        // run on the io thread (or the main thread itself, for favorites-view toggles) - same
-        // shape as IsFavorite()'s guard: never allocate with IRQs disabled, only guard the
-        // actual array reads, and retry if the count grew between sizing and copying.
+        // run on the io thread (or the main thread itself, for favorites-view toggles). Never
+        // allocate with IRQs disabled: only guard the actual array reads, and retry if the
+        // count grew between sizing and copying.
         for (;;)
         {
             u32 capacity;
@@ -609,14 +609,12 @@ void RomBrowserController::PreserveFavoriteSelectionAfterRemoval(const FileInfo&
 }
 
 // ToggleFavoriteAtPath() can run on the main thread (favorites-view toggles, see
-// ToggleFavorite() below) or the io thread (regular-view toggles), and RemoveFavoriteAtPath()
+// ToggleFavorite() above) or the io thread (regular-view toggles), and RemoveFavoriteAtPath()
 // runs on the io thread from the favorites-prune path - so favorites.favorites has no single
 // writer to assume exclusivity from. The search, decide, and rebuild all happen inside one
 // rtos_disableIrqs() section (so a stale foundIndex can never be used against an array that
 // changed after it was found), but the heap allocation is sized from a snapshot taken and
-// verified outside that section, retrying if the count grew in the meantime - the same
-// alloc-outside/read-inside split IsFavorite()'s guard already uses, just closed against a
-// second writer too.
+// verified outside that section, retrying if the count grew in the meantime.
 void RomBrowserController::ToggleFavoriteAtPath(const char* path)
 {
     auto& favorites = _favoritesService->GetFavorites();

@@ -24,8 +24,8 @@ static void buildTempPath(const char* filePath, char* tempPath, u32 tempPathSize
 }
 
 // favorites can be replaced (and the old buffer freed) by a writer running on another
-// thread at any time, so it's read the same way RomBrowserController::IsFavorite() does:
-// never hold rtos_disableIrqs() across a heap allocation, only across the actual array
+// thread at any time, so it's read the same way RomBrowserController::HandleNavigateTrigger()
+// does: never hold rtos_disableIrqs() across a heap allocation, only across the actual array
 // reads. Since the count can change between sizing the snapshot and copying it, retry if
 // it grew in between.
 static std::unique_ptr<String<char, 256>[]> snapshotFavorites(const AppFavorites* appFavorites, u32& outCount)
@@ -75,8 +75,8 @@ void JsonFavoritesSerializer::Serialize(const AppFavorites* appFavorites, const 
     }
 
     // ArduinoJson drops silently once its pool is exhausted (it has no error to return
-    // here), so a pool that was sized short would serialize a partial list and Task 1's
-    // rename would then swap that truncated list over the complete file on the card.
+    // here), so a pool that was sized short would serialize a partial list and the
+    // rename below would then swap that truncated list over the complete file on the card.
     if (json.overflowed())
     {
         LOG_ERROR("Favorites json pool exhausted, not saving\n");
@@ -205,8 +205,8 @@ FavoritesDeserializeResult JsonFavoritesSerializer::Deserialize(AppFavorites* ap
     u32 fileSize = file->GetSize();
     if (fileSize == 0)
     {
-        // An empty file is what an interrupted write left behind before Task 1's atomic
-        // save, and it holds nothing to lose - so it is NotFound, not Error: defaults get
+        // An empty file is what an interrupted write leaves behind without the atomic save
+        // in Serialize(), and it holds nothing to lose - so it is NotFound, not Error: defaults get
         // written over it and saving stays enabled, instead of latching saves off forever
         // on a file that is empty rather than corrupt.
         LOG_ERROR("Favorites file is empty\n");
