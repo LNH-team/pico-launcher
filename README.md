@@ -57,6 +57,9 @@ For DSpico the final directory structure will look like this:
 │   │       ├── gridcellSelectedPltt.bin
 │   │       ├── scrim.bin
 │   │       ├── scrimPltt.bin
+│   │       ├── selector.bin
+│   │       ├── selectorGlow.bin
+│   │       ├── selectorPltt.bin
 │   │       ├── theme.json
 │   │       └── topbg.bin
 │   ├── aplist.bin
