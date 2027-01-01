@@ -14,10 +14,21 @@
 #define WIDTH       48
 #define HEIGHT      48
 
+#define SELECTOR_SIZE       44
+#define SELECTOR_Z_OFFSET   (-7)
+
+void CustomIconGridItemView::VBlank()
+{
+    IconGridItemView::VBlank();
+    _selector->VBlank();
+}
+
 void CustomIconGridItemView::Draw(GraphicsContext& graphicsContext)
 {
     if (!graphicsContext.IsVisible(Rectangle(_position.x + X_OFFSET, _position.y + Y_OFFSET, WIDTH, HEIGHT)))
     {
+        // The selector stays visible while the list scrolls to this item
+        _selector->Draw(graphicsContext, *this, SELECTOR_SIZE, SELECTOR_SIZE, SELECTOR_Z_OFFSET);
         return;
     }
 
@@ -45,6 +56,8 @@ void CustomIconGridItemView::Draw(GraphicsContext& graphicsContext)
     REG_GX_VTX_16 = GX_VTX_PACK((_position.x + X_OFFSET + WIDTH) << 6, (_position.y + Y_OFFSET) << 3);
     REG_GX_VTX_16 = Z_OFFSET << 6;
     Gx::End();
+
+    _selector->Draw(graphicsContext, *this, SELECTOR_SIZE, SELECTOR_SIZE, SELECTOR_Z_OFFSET);
 
     if (_icon)
     {

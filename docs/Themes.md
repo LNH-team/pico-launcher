@@ -53,6 +53,16 @@ These files can be created, for example, using [NitroPaint](https://github.com/G
 
 The top screen background should include a box in which the banner text and icon of the selected item will be shown.
 
+The following files are optional:
+
+| Files                            | Size                 | Format                  | Description                                                                                          |
+|----------------------------------|----------------------|-------------------------|------------------------------------------------------------------------------------------------------|
+| selector.bin<br>selectorPltt.bin | 32x32 for each frame | A5I3<br>8 color palette | Top left corner of an animated selector, drawn over the selected item in grid and banner list modes. |
+| selectorGlow.bin                 | 32x32                | A5I3                    | Glow that stays on the previously selected item and fades out. Uses the palette of the selector.     |
+
+- `selector.bin` contains up to 32 frames, shown for 1/30 of a second each in a loop. The other corners are mirrored from the top left one, and the texture extends 10 pixels outside the item.
+- The selected item still uses `gridcellSelected.bin` or `bannerListCellSelected.bin`. To show the selection with the selector only, use the same picture as for the other items.
+
 ### Additional JSON properties
 Custom themes support additional properties in the `theme.json` file to allow for more customization.
 

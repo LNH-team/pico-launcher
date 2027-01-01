@@ -7,6 +7,7 @@
 - Support for custom NDS banners (custom titles, subtitles and animated icons) for games and folders - by @tasken
 - Theme selector
 - Support for custom folder covers via a cover.bmp file placed inside the folder - by @tasken
+- Custom themes can have an animated selector, as in the Raspberry theme - by @tasken
 
 ### Fixed
 - Top screen cover is now displayed/hidden correctly when placed partially or fully off-screen

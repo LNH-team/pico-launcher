@@ -166,7 +166,16 @@ void RecyclerView::Draw(GraphicsContext& graphicsContext)
 {
     for (u32 i = _viewPoolFreeCount; i < _viewPoolTotalCount; i++)
     {
-        _viewPool[i].view->Draw(graphicsContext);
+        if (&_viewPool[i] != _selectedItem)
+        {
+            _viewPool[i].view->Draw(graphicsContext);
+        }
+    }
+
+    // The selected item can extend over its neighbors
+    if (_selectedItem)
+    {
+        _selectedItem->view->Draw(graphicsContext);
     }
 }
 

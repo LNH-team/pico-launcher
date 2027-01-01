@@ -27,6 +27,10 @@
 #define WIDTH       209
 #define HEIGHT      49
 
+#define SELECTOR_WIDTH      203
+#define SELECTOR_HEIGHT     44
+#define SELECTOR_Z_OFFSET   250
+
 #define LINE_WIDTH              152
 #define LINE_HEIGHT             16
 #define MAX_LINE_STRING_LENGTH  128
@@ -35,7 +39,7 @@ CustomBannerListItemView::CustomBannerListItemView(std::unique_ptr<IRomBrowserIt
     const CustomThemeInfo* customThemeInfo, const MaterialColorScheme* materialColorScheme,
     const IFontRepository* fontRepository, u32 texVramOffset, u32 plttVramOffset,
     u32 selectedTexVramOffset, u32 selectedPlttVramOffset,
-    VBlankTextureLoader* vblankTextureLoader)
+    CustomSelector* selector, VBlankTextureLoader* vblankTextureLoader)
     : BannerListItemView(std::move(viewModel),
         Label3DView::CreateShared(LINE_WIDTH, LINE_HEIGHT, MAX_LINE_STRING_LENGTH,
             fontRepository->GetFont(FontType::Medium10), vblankTextureLoader),
@@ -48,12 +52,21 @@ CustomBannerListItemView::CustomBannerListItemView(std::unique_ptr<IRomBrowserIt
     , _texVramOffset(texVramOffset)
     , _plttVramOffset(plttVramOffset)
     , _selectedTexVramOffset(selectedTexVramOffset)
-    , _selectedPlttVramOffset(selectedPlttVramOffset) { }
+    , _selectedPlttVramOffset(selectedPlttVramOffset)
+    , _selector(selector) { }
+
+void CustomBannerListItemView::VBlank()
+{
+    BannerListItemView::VBlank();
+    _selector->VBlank();
+}
 
 void CustomBannerListItemView::Draw(GraphicsContext& graphicsContext)
 {
     if (!graphicsContext.IsVisible(Rectangle(_position.x + X_OFFSET, _position.y + Y_OFFSET, WIDTH, HEIGHT)))
     {
+        // The selector stays visible while the list scrolls to this item
+        _selector->Draw(graphicsContext, *this, SELECTOR_WIDTH, SELECTOR_HEIGHT, SELECTOR_Z_OFFSET);
         return;
     }
 
@@ -81,6 +94,8 @@ void CustomBannerListItemView::Draw(GraphicsContext& graphicsContext)
     REG_GX_VTX_16 = GX_VTX_PACK((_position.x + X_OFFSET + WIDTH) << 6, (_position.y + Y_OFFSET) << 3);
     REG_GX_VTX_16 = (Z_OFFSET) << 6;
     Gx::End();
+
+    _selector->Draw(graphicsContext, *this, SELECTOR_WIDTH, SELECTOR_HEIGHT, SELECTOR_Z_OFFSET);
 
     graphicsContext.SetPolygonId(1);
 

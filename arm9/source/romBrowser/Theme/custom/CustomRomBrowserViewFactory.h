@@ -24,7 +24,7 @@ public:
     SharedPtr<IconGridItemView> CreateIconGridItemView(std::unique_ptr<IRomBrowserItemViewModel> viewModel) const override
     {
         return CustomIconGridItemView::CreateShared(std::move(viewModel), _customThemeInfo, _gridCellTexVramOffset, _gridCellPlttVramOffset,
-            _gridCellSelectedTexVramOffset, _gridCellSelectedPlttVramOffset);
+            _gridCellSelectedTexVramOffset, _gridCellSelectedPlttVramOffset, _selector.get());
     }
 
     SharedPtr<BannerListItemView> CreateBannerListItemView(std::unique_ptr<IRomBrowserItemViewModel> viewModel,
@@ -32,7 +32,8 @@ public:
     {
         return CustomBannerListItemView::CreateShared(std::move(viewModel), _customThemeInfo, _materialColorScheme, _fontRepository,
             _bannerListCellTexVramOffset, _bannerListCellPlttVramOffset,
-            _bannerListCellSelectedTexVramOffset, _bannerListCellSelectedPlttVramOffset, vblankTextureLoader);
+            _bannerListCellSelectedTexVramOffset, _bannerListCellSelectedPlttVramOffset,
+            _selector.get(), vblankTextureLoader);
     }
 
     BannerListItemView::VramToken UploadBannerListItemViewGraphics(const VramContext& vramContext) const override
@@ -84,6 +85,7 @@ private:
     u32 _bannerListCellSelectedPlttVramOffset;
     u32 _scrimTexVramOffset;
     u32 _scrimPlttVramOffset;
+    std::unique_ptr<CustomSelector> _selector = std::make_unique<CustomSelector>();
     const CustomThemeInfo* _customThemeInfo;
     const MaterialColorScheme* _materialColorScheme;
     const IFontRepository* _fontRepository;
